@@ -1,130 +1,80 @@
-// Lanternfall Duel — the night-market ladder, achievements and save data.
-// Progression is deliberately simple and readable: beat a stall keeper to
-// unlock the next one plus a named card, and every stat the achievements
-// watch is a plain counter in the save object.
-
-export const LADDER = [
-  { id: 'lad1', name: 'Old Fen, Dumpling King', guild: 'neutral', hp: 24, skill: 0,
-    title: 'Stall 1 · Soup Row', rewardCard: 'n11', coins: 60,
-    intro: 'Win a bowl, win a duel. House rules.',
-    taunt: 'Steam in your eyes, friend. Happens to everyone.',
-    defeatLine: 'Bah! Take the dragon lantern. It eats too much anyway.' },
-  { id: 'lad2', name: 'Pip the Spark Runner', guild: 'ember', hp: 26, skill: 0,
-    title: 'Stall 2 · Firecracker Alley', rewardCard: 'e08', coins: 80,
-    intro: 'Catch me and I will sit still for a duel. Maybe.',
-    taunt: 'Too slow! The whole alley saw that.',
-    defeatLine: 'Fine, fine — the Phoenix Kite is yours. Do not crash it.' },
-  { id: 'lad3', name: 'Widow An, Net Mender', guild: 'tide', hp: 28, skill: 1,
-    title: 'Stall 3 · Canal Steps', rewardCard: 't08', coins: 100,
-    intro: 'The river gives back everything, eventually. Even losers.',
-    taunt: 'The current takes the impatient first.',
-    defeatLine: 'Hm. The Leviathan likes you. That is rare, and expensive.' },
-  { id: 'lad4', name: 'Brother Moss', guild: 'thorn', hp: 30, skill: 1,
-    title: 'Stall 4 · Herb Garden Gate', rewardCard: 'h07', coins: 120,
-    intro: 'Sit. Breathe. Then try to move my hedge.',
-    taunt: 'Roots win. They always have.',
-    defeatLine: 'The Elder Treant bows to you. I did not teach it that.' },
-  { id: 'lad5', name: 'The Comet Twins', guild: 'star', hp: 30, skill: 1,
-    title: 'Stall 5 · Rooftop Observatory', rewardCard: 's07', coins: 140,
-    intro: 'We already read how this ends. Twice.',
-    taunt: 'The stars filed your defeat under “expected”.',
-    defeatLine: 'The Oracle insists on following you now. Good luck.' },
-  { id: 'lad6', name: 'Captain Yara, Night Watch', guild: 'neutral', hp: 33, skill: 2,
-    title: 'Stall 6 · Lantern Gate', rewardCard: 'n13', coins: 170,
-    intro: 'Curfew duel. Loser walks home in the dark.',
-    taunt: 'Gate stays shut. So does your luck.',
-    defeatLine: 'Feast is on the Watch tonight. You earned the table.' },
-  { id: 'lad7', name: 'Sister Cinder Herself', guild: 'ember', hp: 35, skill: 2,
-    title: 'Stall 7 · The Burning Stage', rewardCard: 'e09', coins: 220,
-    intro: 'You play with my guild’s fire. Show me you deserve it.',
-    taunt: 'Ashes. I expected a longer show.',
-    defeatLine: 'Take my stage name, little flame. Burn brighter.' },
-  { id: 'lad8', name: 'The Lantern Keeper', guild: 'star', hp: 38, skill: 2,
-    title: 'Stall 8 · The First Lantern', rewardCard: 'n14', coins: 400,
-    intro: 'One duel before dawn. The market itself is watching.',
-    taunt: 'Dawn comes. The lanterns go out. So do you.',
-    defeatLine: 'The First Lantern chooses you. Light the way home.' },
-];
+// Lanternfall Duel v2 — ladder, modes data, achievements, save shape.
 
 export const DIFFICULTIES = [
-  { id: 0, name: 'Casual', blurb: 'AI plays loose, skips lethal math', aiHpBonus: -4, aiSkill: 0 },
-  { id: 1, name: 'Duelist', blurb: 'AI trades well and hunts your hero', aiHpBonus: 0, aiSkill: 1 },
-  { id: 2, name: 'Lantern Master', blurb: 'AI plans two turns and never wastes burn', aiHpBonus: 4, aiSkill: 2 },
+  { id: 'casual', name: 'Casual', skill: 0, blurb: 'Friendly stalls, forgiving plays.' },
+  { id: 'duelist', name: 'Duelist', skill: 1, blurb: 'Trades well, hunts lethal.' },
+  { id: 'master', name: 'Lantern Master', skill: 2, blurb: 'Plans combos, punishes greed.' },
 ];
 
-// Each achievement watches one counter (or a derived value) in the save.
+// mechanic: none | summoner (token each turn) | spellward (hero immune to
+// spell/hero-power damage) | enrage (+1 Attack to minions while boss < half)
+// | armored (starts with armor, gains 1/turn) | greedy (draws extra card)
+// | mirror (copies your hero power guild) | feast (heals 2 each turn)
+export const LADDER = [
+  { id: 'stall-01', name: 'Pip the Dumpling Kid', title: 'Stall 1 · Dumpling Row', guild: 'neutral', hp: 24, skill: 0, mechanic: 'none', reward: 60, glyph: '🥟', taunt: 'First bowl is free. The duel is not.' },
+  { id: 'stall-02', name: 'Sera of the Kilns', title: 'Stall 2 · Ember Kilns', guild: 'ember', hp: 28, skill: 0, mechanic: 'none', reward: 70, glyph: '♨', taunt: 'Mind the sparks, challenger.' },
+  { id: 'stall-03', name: 'Milo the Ferryman', title: 'Stall 3 · Canal Steps', guild: 'tide', hp: 30, skill: 1, mechanic: 'greedy', reward: 80, glyph: '≈', taunt: 'The river always collects its fare.' },
+  { id: 'stall-04', name: 'Old Bramble', title: 'Stall 4 · Hedge Maze', guild: 'thorn', hp: 32, skill: 1, mechanic: 'armored', reward: 90, glyph: '❧', taunt: 'Push through the hedge, if you can.' },
+  { id: 'stall-05', name: 'Vega the Astrologer', title: 'Stall 5 · Star Terrace', guild: 'star', hp: 32, skill: 1, mechanic: 'none', reward: 100, glyph: '★', taunt: 'I already read how this ends.' },
+  { id: 'stall-06', name: 'Lunette, Veiled Broker', title: 'Stall 6 · Moon Arcade', guild: 'moon', hp: 34, skill: 1, mechanic: 'feast', reward: 110, glyph: '☾', taunt: 'Everything returns. Even you.' },
+  { id: 'stall-07', name: 'Captain Cinder', title: 'Stall 7 · Firework Barge', guild: 'ember', hp: 36, skill: 2, mechanic: 'enrage', reward: 130, glyph: '🎆', taunt: 'Light the fuse and hold on!' },
+  { id: 'stall-08', name: 'The Drowned Choir', title: 'Stall 8 · Flooded Chapel', guild: 'tide', hp: 38, skill: 2, mechanic: 'summoner', reward: 140, glyph: '🌊', taunt: 'We sing. The water rises.' },
+  { id: 'stall-09', name: 'Venom Matriarch', title: 'Stall 9 · Silk Greenhouse', guild: 'thorn', hp: 40, skill: 2, mechanic: 'spellward', reward: 160, glyph: '🕷', taunt: 'Your spells slide off my silk.' },
+  { id: 'stall-10', name: 'The Comet Twins', title: 'Stall 10 · Rooftop Circus', guild: 'star', hp: 40, skill: 2, mechanic: 'greedy', reward: 180, glyph: '☄', taunt: 'Two of us. One of you. Do the math.' },
+  { id: 'stall-11', name: 'The Veiled Queen', title: 'Stall 11 · Eclipse Court', guild: 'moon', hp: 44, skill: 2, mechanic: 'summoner', reward: 220, glyph: '👑', taunt: 'Kneel, or be returned to the dark.' },
+  { id: 'stall-12', name: 'Keeper of the First Lantern', title: 'Final Stall · Dawn Gate', guild: 'neutral', hp: 50, skill: 2, mechanic: 'enrage', reward: 350, glyph: '🏮', taunt: 'Light it yourself, if your hands stop shaking.' },
+];
+
+export const MECHANIC_LABEL = {
+  none: '', summoner: 'Summons a 2/2 Lantern Wisp every turn',
+  spellward: 'Boss hero is immune to spell damage', enrage: 'Enrage: minions +1 Attack below half Health',
+  armored: 'Starts armored, gains Armor each turn', greedy: 'Draws an extra card each turn',
+  feast: 'Restores 2 Health each turn', mirror: 'Mirrors your guild',
+};
+
 export const ACHIEVEMENTS = [
-  { id: 'first-win', name: 'First Lantern Lit', glyph: '🏮', goal: 1, stat: 'wins',
-    blurb: 'Win your first duel.' },
-  { id: 'five-wins', name: 'Market Regular', glyph: '🥟', goal: 5, stat: 'wins',
-    blurb: 'Win 5 duels.' },
-  { id: 'ladder-half', name: 'Halfway to Dawn', glyph: '☾', goal: 4, stat: 'ladderCleared',
-    blurb: 'Clear 4 ladder stalls.' },
-  { id: 'ladder-full', name: 'Keeper of the First Lantern', glyph: '☀', goal: 8, stat: 'ladderCleared',
-    blurb: 'Clear all 8 ladder stalls.' },
-  { id: 'card-slinger', name: 'Card Slinger', glyph: '🃏', goal: 100, stat: 'cardsPlayed',
-    blurb: 'Play 100 cards.' },
-  { id: 'spellweaver', name: 'Spellweaver', glyph: '✦', goal: 40, stat: 'spellsCast',
-    blurb: 'Cast 40 spells.' },
-  { id: 'army', name: 'Raise the Stalls', glyph: '♟', goal: 60, stat: 'minionsSummoned',
-    blurb: 'Summon 60 minions.' },
-  { id: 'heavy-hitter', name: 'Heavy Hitter', glyph: '✸', goal: 300, stat: 'damageDealt',
-    blurb: 'Deal 300 damage in total.' },
-  { id: 'perfect', name: 'Untouched', glyph: '◎', goal: 1, stat: 'perfectWins',
-    blurb: 'Win a duel at full Health.' },
-  { id: 'comeback', name: 'Last Ember', glyph: '♨', goal: 1, stat: 'comebackWins',
-    blurb: 'Win a duel with 5 or less Health left.' },
-  { id: 'collector', name: 'Full Collection', glyph: '★', goal: 50, stat: 'unlockedCount',
-    blurb: 'Unlock all 50 collectible cards.' },
-  { id: 'hero-power', name: 'Guild Oath', glyph: '◆', goal: 30, stat: 'heroPowers',
-    blurb: 'Use your hero power 30 times.' },
+  { id: 'first-win', name: 'First Lantern Lit', desc: 'Win any duel.', stat: 'wins', goal: 1, icon: '🏮' },
+  { id: 'wins-10', name: 'Market Regular', desc: 'Win 10 duels.', stat: 'wins', goal: 10, icon: '🎪' },
+  { id: 'wins-30', name: 'Night Market Legend', desc: 'Win 30 duels.', stat: 'wins', goal: 30, icon: '🌟' },
+  { id: 'ladder-4', name: 'Four Stalls Down', desc: 'Clear ladder stall 4.', stat: 'ladderCleared', goal: 4, icon: '🥟' },
+  { id: 'ladder-8', name: 'Deep Market', desc: 'Clear ladder stall 8.', stat: 'ladderCleared', goal: 8, icon: '🌊' },
+  { id: 'ladder-12', name: 'Dawn Gate Open', desc: 'Beat the First Lantern Keeper.', stat: 'ladderCleared', goal: 12, icon: '🌅' },
+  { id: 'dmg-100', name: 'Heavy Hitter', desc: 'Deal 100 damage to enemy heroes.', stat: 'heroDamage', goal: 100, icon: '💥' },
+  { id: 'dmg-500', name: 'Demolition Crew', desc: 'Deal 500 damage to enemy heroes.', stat: 'heroDamage', goal: 500, icon: '🧨' },
+  { id: 'cards-100', name: 'Card Slinger', desc: 'Play 100 cards.', stat: 'cardsPlayed', goal: 100, icon: '🃏' },
+  { id: 'cards-400', name: 'Sleeve Wizard', desc: 'Play 400 cards.', stat: 'cardsPlayed', goal: 400, icon: '🎩' },
+  { id: 'combo-5', name: 'Combo Cook', desc: 'Play 5 cards in a single turn.', stat: 'bestCombo', goal: 5, icon: '✦' },
+  { id: 'combo-8', name: 'Festival Frenzy', desc: 'Play 8 cards in a single turn.', stat: 'bestCombo', goal: 8, icon: '🎏' },
+  { id: 'echo-10', name: 'Echo Chamber', desc: 'Trigger Echo 10 times.', stat: 'echoes', goal: 10, icon: '◎' },
+  { id: 'rebirth-5', name: 'Nine Lives', desc: 'Trigger Rebirth 5 times.', stat: 'rebirths', goal: 5, icon: '☾' },
+  { id: 'pierce-30', name: 'Through the Stall', desc: 'Deal 30 Pierce damage to heroes.', stat: 'pierceDamage', goal: 30, icon: '➤' },
+  { id: 'packs-5', name: 'Pack Rat', desc: 'Open 5 card packs.', stat: 'packsOpened', goal: 5, icon: '🎁' },
+  { id: 'collect-45', name: 'Half the Market', desc: 'Collect 45 different cards.', stat: 'collectionSize', goal: 45, icon: '📒' },
+  { id: 'collect-90', name: 'Complete Collection', desc: 'Collect all 90 cards.', stat: 'collectionSize', goal: 90, icon: '👑' },
+  { id: 'endless-5', name: 'Endless Appetite', desc: 'Win 5 Endless Arena duels in a row.', stat: 'endlessBest', goal: 5, icon: '♾' },
+  { id: 'daily-3', name: 'Daily Devotee', desc: 'Win 3 Daily Challenges.', stat: 'dailyWins', goal: 3, icon: '📅' },
+  { id: 'draft-1', name: 'Draft Debut', desc: 'Win a duel with a drafted deck.', stat: 'draftWins', goal: 1, icon: '🎲' },
+  { id: 'level-5', name: 'Seasoned Duelist', desc: 'Reach level 5.', stat: 'level', goal: 5, icon: '⭐' },
 ];
 
-const SAVE_KEY = 'lanternfall-duel-save-v1';
-
-export function freshSave() {
+export function defaultSave() {
   return {
-    wins: 0, losses: 0, coins: 0, cardsPlayed: 0, spellsCast: 0,
-    minionsSummoned: 0, damageDealt: 0, heroPowers: 0,
-    perfectWins: 0, comebackWins: 0,
-    ladderCleared: 0, unlocked: [], achievements: [],
-    guild: 'ember', difficulty: 1, volume: 0.7, muted: false, animations: true,
+    gold: 240, xp: 0, wins: 0, losses: 0, ladderCleared: 0,
+    heroDamage: 0, cardsPlayed: 0, bestCombo: 0, echoes: 0, rebirths: 0,
+    pierceDamage: 0, packsOpened: 0, endlessBest: 0, endlessStreak: 0,
+    dailyWins: 0, draftWins: 0, lastDailyWin: '',
+    collection: {}, // cardId -> copies owned
+    guild: 'ember', difficulty: 'duelist', muted: false,
   };
 }
 
-// localStorage can throw (private mode, file:// quirks); the game must still
-// run, so every access is wrapped and falls back to an in-memory save.
-let memorySave = null;
-export function loadSave() {
-  if (memorySave) return memorySave;
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    memorySave = raw ? { ...freshSave(), ...JSON.parse(raw) } : freshSave();
-  } catch {
-    memorySave = freshSave();
-  }
-  return memorySave;
+export function levelOf(xp) {
+  // level n needs 100 * n*(n-1)/2 cumulative xp (gentle curve)
+  let lvl = 1;
+  while (100 * lvl * (lvl + 1) / 2 <= xp) lvl++;
+  const floor = 100 * (lvl - 1) * lvl / 2;
+  const ceil = 100 * lvl * (lvl + 1) / 2;
+  return { level: lvl, into: xp - floor, span: ceil - floor };
 }
 
-export function persistSave(save) {
-  memorySave = save;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* keep playing */ }
-}
-
-export function achievementProgress(save, unlockedCount) {
-  const stats = { ...save, unlockedCount };
-  return ACHIEVEMENTS.map((a) => ({
-    ...a,
-    value: Math.min(stats[a.stat] ?? 0, a.goal),
-    done: (stats[a.stat] ?? 0) >= a.goal,
-  }));
-}
-
-// Returns the achievements that flipped to done since the last check and
-// records them on the save so each one only celebrates once.
-export function claimNewAchievements(save, unlockedCount) {
-  const fresh = achievementProgress(save, unlockedCount)
-    .filter((a) => a.done && !save.achievements.includes(a.id));
-  for (const a of fresh) save.achievements.push(a.id);
-  return fresh;
-}
+export const PACK_COST = 100;

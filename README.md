@@ -6,8 +6,9 @@
 
 A complete turn-based card battler set in a midnight night market, built for
 the [make.fun "best card game" bounty](https://make.fun/c/best-card-game-20261218-0000).
-Pick one of four guilds, climb an eight-stall ladder of market duelists,
-unlock all 50 cards, and light the First Lantern before dawn.
+Pick one of **five guilds**, climb a **twelve-stall ladder** of market
+duelists with boss mechanics, open packs, complete a **90-card collection**,
+and light the First Lantern before dawn.
 
 Pure static site: no build step, no network requests, no external fonts,
 images or audio files. Open `game/index.html` in any desktop browser, or
@@ -18,72 +19,87 @@ python3 -m http.server 8080 --directory game
 # then visit http://localhost:8080
 ```
 
-## The four guilds
+## What's new in v2
+
+- **Fifth guild — ☾ Moon**: silver-blue shield / rebirth / return control,
+  led by Lunette, the Veiled Broker.
+- **90 cards** (15 per guild + 15 neutral market hires), up from 50.
+- **Four new keywords**, all fully implemented in the engine:
+  **Echo ◎** (a cheaper copy returns to hand), **Combo ✦** (bonus when it is
+  not your first card this turn), **Pierce ➤** (excess combat damage spears
+  the hero, ignoring Armor), **Rebirth ☾** (revives once at 1 Health) —
+  alongside Rush, Guard, Shield, Drain, Venom and Chill. Keywords are
+  double-coded with a coloured shape chip plus the word, so the board reads
+  clearly in thumbnails and for colour-blind players.
+- **12-stall ladder** (was 8) with boss mechanics: per-turn summoners,
+  spellward (hero immune to spell damage), enrage below half Health,
+  armored, greedy draw and feast healing.
+- **Three new modes**: **Endless Arena** (win streaks vs ever-stronger
+  rivals, scaling rewards), **Daily Challenge** (date-seeded boss, 150 gold),
+  and **Draft** (pick 1 of 3 twelve times; each pick enters your deck twice).
+- **Progression**: gold, XP and duelist levels, card packs (reveal 3, keep 1),
+  a filterable collection page (guild × rarity), and **22 achievements**.
+- **Battle feel**: fan-spread hand with hover zoom, fly-in and slam-in card
+  animations, attack lunges, screen shake, big damage floaters, a combo
+  counter, turn banners, rising lanterns on victory, a greyed board on
+  defeat, visible enemy hand backs, and synthesized WebAudio effects plus
+  ambient market plucks (mutable).
+- **Poster title screen**: five guild cards with hero powers, six mode
+  entrances, a live stats strip and the full ladder path at a glance.
+
+## The five guilds
 
 | Guild | Style | Hero power (2 mana) |
 | --- | --- | --- |
-| ♨ **Ember** | Direct damage & rush | Kindle Spark — deal 2 damage to any target |
-| ≈ **Tide** | Draw & freeze control | Cold Current — draw a card, Freeze the strongest enemy minion |
-| ❧ **Thorn** | Armor, venom & growth | Barkskin Rite — gain 3 Armor, a friendly minion gains +1/+1 |
-| ★ **Star** | Combos & cost discounts | Falling Star — your next card this turn costs 2 less |
+| ♨ **Ember** | Direct damage, Rush, Pierce | Kindle Spark — deal 2 damage to any target |
+| ≈ **Tide** | Card draw, Freeze, bounce | Cold Current — draw a card, Freeze the strongest enemy minion |
+| ❧ **Thorn** | Armor, Venom, growth | Barkskin Rite — gain 3 Armor, a friendly minion gains +1/+1 |
+| ★ **Star** | Combo, discounts, Echo | Falling Star — your next card this turn costs 2 less |
+| ☾ **Moon** | Shield, Rebirth, return | Moonveil — a friendly minion gains Shield and +0/+2 |
 
-Plus 14 neutral night-market hires anyone can draft into their 30-card deck.
-
-## What's inside
-
-- **50 collectible cards** — minions and spells across common / rare / epic /
-  legend rarities, each with readable cost, attack, health and rules text.
-- **Six keywords, double-coded** (coloured shape + word): ◆ Guard, » Swift,
-  ☠ Venom, ◎ Ward, ✦ Surge, ♥ Drain — plus Freeze, Armor and fatigue.
-- **Turn-based duels vs AI** with guild personalities (Ember races face,
-  Tide freezes and out-draws, Thorn walls up, Star chains discounts) and
-  three difficulties: Casual, Duelist, Lantern Master.
-- **8-stall ladder**: Old Fen the Dumpling King → … → The Lantern Keeper.
-  Each win unlocks the next stall and a named card.
-- **Collection screen** (all 50 cards, locked silhouettes), **12
-  achievements**, coin purse, win/loss record and lifetime stats, all saved
-  in `localStorage`.
-- **Full table UI**: opponent hand backs, both boards (5 slots a side),
-  mana crystals, deck/grave counts, battle log, damage floaters, card
-  flip/slide/hit animations, victory and defeat screens with rewards.
-- **Synthesized sound**: WebAudio card plays, attacks, spells, freeze,
-  victory/defeat stingers and a pentatonic market ambience — zero audio
-  files, with volume/mute/animation settings.
-- **Demo mode**: watch an AI-vs-AI exhibition duel from the title screen.
+Plus 15 neutral night-market hires anyone can draft into their 30-card deck.
 
 ## How to play
 
-1. **Play cards** — click a glowing card (or press `1`–`9`). Targeted
-   spells and Surge effects then ask you to click a target.
-2. **Attack** — click a ready minion (green ring), then an enemy. ◆ Guard
-   minions must be attacked first.
-3. **Hero power** — 2 mana, once per turn (`H`).
-4. **End turn** — `Space` or the big button. Mana grows by 1 each round,
-   up to 10. `Esc` pauses or cancels a selection.
+- Heroes start at 30 Health (bosses have more). Reduce the rival to 0.
+- Gain a Mana crystal each turn (up to 10) and draw a card.
+- Click a glowing card to play it; targeted cards ask for a highlighted
+  target next. Green-ringed minions can attack — click one, then its victim.
+  Guard minions must be attacked first. Esc cancels a selection, **E** ends
+  the turn.
+- Win duels for gold and XP, spend gold on packs, clear stalls to unlock
+  signature cards, and chase achievements.
 
-Win by dropping the rival hero to 0 Health. Run out of deck and fatigue
-bites harder with every draw.
+## Structure
 
-## Layout
+- `game/index.html` — page shell and all CSS (poster title, battle table,
+  cards, overlays, animations).
+- `game/src/cards.js` — 90 cards, 5 guilds + neutrals, keyword definitions,
+  deck builder. Cards are plain data (`fx`/`n`/`n2`/`target`).
+- `game/src/campaign.js` — 12-stall ladder with boss mechanics, difficulties,
+  22 achievements, save shape, level curve.
+- `game/src/main.js` — engine (Echo/Combo/Pierce/Rebirth, fatigue, armor,
+  freeze, boss mechanics), AI turn driver, all screens and input, plus
+  screenshot staging.
+- `game/src/ai.js` — opponent scoring: guild personalities, trade/face
+  evaluation, lethal checks, three skill levels.
+- `game/src/render.js` — card/minion/hero HTML builders and the animated
+  lantern-market canvas background.
+- `game/src/audio.js` — synthesized WebAudio effects and ambience.
 
-```
-game/index.html     page shell + all CSS
-game/src/cards.js   guilds, keywords, the 50-card pool, deck building
-game/src/campaign.js ladder opponents, achievements, save data
-game/src/ai.js      opponent scoring, personalities, difficulty brains
-game/src/render.js  card / minion / hero / log HTML builders
-game/src/audio.js   WebAudio synthesized effects and ambience
-game/src/main.js    state machine, battle rules, screens, input, backdrop
-main.ts             packages game/ + screenshots/ into dossier.json
-screenshots/        title, mid-duel, victory and defeat renders
-```
+Progress (gold, XP, collection, ladder, achievements) is saved in
+`localStorage`; nothing leaves the browser.
 
-Deterministic preset scenes for screenshots and smoke tests:
-`game/index.html?shot=title|battle|victory|defeat&seed=1`.
+## Screenshot staging
 
-## Packaging check
+Deterministic scenes for captures, e.g. at 1280×680:
 
-```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-# writes out/game, out/screenshots and out/dossier.json
-```
+- `game/index.html?shot=title` — poster title with rich profile stats
+- `game/index.html?shot=battle` — mid-duel: 5v5 board, 6-card fan hand,
+  combo ×3, selected attacker, Guard targets highlighted
+- `game/index.html?shot=victory` — victory overlay with rising lanterns
+- `game/index.html?shot=defeat` — greyed board, defeat overlay
+- `game/index.html?shot=collection` — full 90-card collection grid
+- `game/index.html?shot=draft` / `?shot=pack` — draft picks / pack reveal
+
+Staged scenes never write to the real save.
